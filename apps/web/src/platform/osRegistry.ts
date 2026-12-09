@@ -22,8 +22,9 @@ export const OS_LIST: OsEntry[] = [
     version: '23H2',
     vendor: 'Microsoft',
     description: 'Taskbar ở giữa, Start Menu, File Explorer, Snap layouts và bộ ứng dụng quen thuộc.',
-    status: 'soon',
+    status: 'available',
     accent: '#0067c0',
+    load: () => import('../os/win11').then((m) => m.default),
   },
   {
     id: 'ubuntu',

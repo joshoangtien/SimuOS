@@ -63,13 +63,14 @@
 | Shell engine (lệnh terminal, dùng chung PowerShell/bash) | `apps/web/src/kernel/shell/` |
 | Platform (đăng nhập, chọn OS, OS host, registry) | `apps/web/src/platform/` |
 | Module của từng OS (`OsModule`) | `apps/web/src/os/<id>/` |
+| Windows 11 | `apps/web/src/os/win11/` |
 | Server API | `apps/server/src/` |
 
 ## 5. Lộ trình
 
 | Giai đoạn | Nội dung |
 |---|---|
-| **1 – Nền tảng + Windows 11** | Auth, OS picker, kernel, đồng bộ; Win11: boot/lock, desktop, taskbar, Start, Quick Settings, Notification Center, context menu, snap; File Explorer, Notepad, Calculator, Paint, Terminal, Settings, Photos, Recycle Bin. |
+| **1 – Nền tảng + Windows 11** ✅ | Auth, OS picker, kernel, đồng bộ; Win11: boot/lock, desktop, taskbar, Start, Quick Settings, Notification Center, context menu, snap; File Explorer, Notepad, Calculator, Paint, Terminal, Settings, Photos, Recycle Bin. |
 | 2 – Ubuntu (GNOME) | Top bar, Dock, Activities Overview, App grid, Nautilus, GNOME Terminal (bash), Text Editor, Settings, Calculator, Image Viewer, Firefox, System Monitor, apt giả lập. Tái sử dụng kernel + shell engine. |
 | 3 – Debian, Linux Mint | Debian: thêm một `Flavor` mới cho `os/gnome` (GNOME thuần, không dock Ubuntu), Mint (Cinnamon: panel dưới + menu). |
 | 4 – Mở rộng | Kho ứng dụng, nhiều máy/tài khoản, nhập/xuất (zip), snapshot & khôi phục, trợ lý AI. |
