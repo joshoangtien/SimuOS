@@ -80,7 +80,7 @@ export default function Photos({ win, args }: AppProps) {
       </div>
       <div className="ph-stage">
         {node?.content ? (
-          <img src={node.content} alt={node.name} draggable={false} style={{ transform: `scale(${zoom}) rotate(${rot}deg)` }} />
+          <img src={node.content} alt={node.name} draggable={false} style={{ transform: `scale(${zoom}) rotate(${rot + ((node.meta.rotation as number) || 0)}deg)` }} />
         ) : (
           <div className="ph-empty">
             <Glyph name="image" size={48} />

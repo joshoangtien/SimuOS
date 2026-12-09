@@ -6,7 +6,13 @@ import { nodeIcon, RenameBox } from '../../shell/Desktop';
 import { DND_TYPE, fmtDate, fmtSize, run, typeName, deleteNodes } from '../../fileops';
 import { Glyph } from '../../icons';
 
-export type ViewMode = 'large' | 'medium' | 'details' | 'list';
+export type ViewMode = 'xl' | 'large' | 'medium' | 'small' | 'list' | 'details' | 'tiles';
+
+export const displayName = (n: FsNode, showExt: boolean) => {
+  if (showExt || n.kind === 'dir') return n.name;
+  const dot = n.name.lastIndexOf('.');
+  return dot > 0 ? n.name.slice(0, dot) : n.name;
+};
 export type SortKey = 'name' | 'modified' | 'type' | 'size';
 
 export interface FileViewProps {
@@ -26,6 +32,8 @@ export interface FileViewProps {
   showLocation?: boolean;
   emptyText?: string;
   trashView?: boolean;
+  /** Show file name extensions (View > Show > File name extensions). */
+  showExt?: boolean;
 }
 
 export function sortNodes(items: FsNode[], sort: { key: SortKey; asc: boolean }) {
@@ -122,10 +130,10 @@ export default function FileView(p: FileViewProps) {
     p.renaming === n.id ? (
       <RenameBox node={n} onDone={() => p.onRenameDone?.()} className={`w11-rename ${p.view === 'details' || p.view === 'list' ? 'inline' : ''}`} />
     ) : (
-      <span className="fv-name">{p.trashView ? (n.meta.trashedName as string) ?? n.name : n.name}</span>
+      <span className="fv-name">{p.trashView ? (n.meta.trashedName as string) ?? n.name : displayName(n, p.showExt !== false)}</span>
     );
 
-  const iconSize = p.view === 'large' ? 96 : p.view === 'medium' ? 48 : 16;
+  const iconSize = { xl: 192, large: 96, medium: 48, tiles: 48, small: 16, list: 16, details: 16 }[p.view];
 
   return (
     <div
@@ -216,6 +224,12 @@ export default function FileView(p: FileViewProps) {
                   <span className="fv-col fv-col-type">{typeName(n)}</span>
                   <span className="fv-col fv-col-size">{n.kind === 'file' ? fmtSize(fs.sizeOf(n)) : ''}</span>
                 </>
+              ) : p.view === 'tiles' ? (
+                <span className="fv-tile-text">
+                  {renderName(n)}
+                  <small>{typeName(n)}</small>
+                  {n.kind === 'file' && <small>{fmtSize(fs.sizeOf(n))}</small>}
+                </span>
               ) : (
                 renderName(n)
               )}

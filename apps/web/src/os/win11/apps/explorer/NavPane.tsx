@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import * as fs from '../../../../kernel/vfs';
 import { kernelConfig } from '../../../../kernel/apps';
-import { AppIcons, FolderIcon, Glyph, SpecialFolderIcons } from '../../icons';
-import { DND_TYPE, deleteNodes, run } from '../../fileops';
+import { FolderIcon, Glyph } from '../../icons';
+import { DND_TYPE, run } from '../../fileops';
+import { NavIcons } from './navIcons';
 
-export type Loc = string; // node id, or 'home' | 'thispc'
+export type Loc = string; // node id, or 'home' | 'gallery' | 'thispc' | 'network'
+export const VIRTUAL_LOCS = ['home', 'gallery', 'thispc', 'network'];
 
 export const QUICK = ['Desktop', 'Downloads', 'Documents', 'Pictures', 'Music', 'Videos'] as const;
 
@@ -45,7 +47,7 @@ function TreeNode({ id, depth, current, onNav }: { id: string; depth: number; cu
         >
           <Glyph name="chevronRight" size={10} />
         </button>
-        {sp && SpecialFolderIcons[sp] ? SpecialFolderIcons[sp](16) : FolderIcon(16)}
+        {id === fs.ROOT_ID ? NavIcons.drive() : sp && NavIcons[sp] ? NavIcons[sp]() : FolderIcon(16)}
         <span>{node.name || 'Local Disk (C:)'}</span>
       </div>
       {open && kids.sort((a, b) => a.name.localeCompare(b.name)).map((k) => <TreeNode key={k.id} id={k.id} depth={depth + 1} current={current} onNav={onNav} />)}
@@ -53,60 +55,52 @@ function TreeNode({ id, depth, current, onNav }: { id: string; depth: number; cu
   );
 }
 
+function Item({ id, current, onNav, icon, label, pin, chev }: { id: Loc; current: Loc; onNav: (l: Loc) => void; icon: React.ReactNode; label: string; pin?: boolean; chev?: React.ReactNode }) {
+  return (
+    <div className={`nav-item ${current === id ? 'sel' : ''}`} onClick={() => onNav(id)}>
+      {chev ?? <span className="nav-chev hidden" />}
+      {icon}
+      <span>{label}</span>
+      {pin && <Glyph name="pin" size={12} className="nav-pin" />}
+    </div>
+  );
+}
+
 export default function NavPane({ current, onNav, compact }: { current: Loc; onNav: (l: Loc) => void; compact?: boolean }) {
   const home = kernelConfig().homePath;
-  const trash = fs.trashDir();
-  const [trashDrop, setTrashDrop] = useState(false);
+  const [pcOpen, setPcOpen] = useState(true);
   useFsRev();
   return (
     <div className="nav-pane">
-      <div className={`nav-item ${current === 'home' ? 'sel' : ''}`} onClick={() => onNav('home')}>
-        <span className="nav-chev hidden" />
-        <Glyph name="home" size={16} />
-        <span>Home</span>
-      </div>
+      <Item id="home" current={current} onNav={onNav} icon={NavIcons.home()} label="Home" />
+      {!compact && <Item id="gallery" current={current} onNav={onNav} icon={NavIcons.gallery()} label="Gallery" />}
       <div className="nav-sep" />
       {QUICK.map((q) => {
         const n = fs.resolvePath(`${home}/${q}`);
         if (!n) return null;
-        return (
-          <div key={q} className={`nav-item ${current === n.id ? 'sel' : ''}`} onClick={() => onNav(n.id)}>
-            <span className="nav-chev hidden" />
-            {SpecialFolderIcons[q.toLowerCase()](16)}
-            <span>{q}</span>
-            {!compact && <Glyph name="pin" size={12} className="nav-pin" />}
-          </div>
-        );
+        return <Item key={q} id={n.id} current={current} onNav={onNav} icon={NavIcons[q.toLowerCase()]()} label={q} pin={!compact} />;
       })}
       <div className="nav-sep" />
-      <div className={`nav-item ${current === 'thispc' ? 'sel' : ''}`} onClick={() => onNav('thispc')}>
-        <span className="nav-chev hidden" />
-        {AppIcons.thispc(16)}
-        <span>This PC</span>
-      </div>
-      <TreeNode id={fs.ROOT_ID} depth={1} current={current} onNav={onNav} />
-      {trash && !compact && (
-        <div
-          className={`nav-item ${current === trash.id ? 'sel' : ''} ${trashDrop ? 'drop' : ''}`}
-          onClick={() => onNav(trash.id)}
-          onDragOver={(e) => {
-            if (e.dataTransfer.types.includes(DND_TYPE)) {
-              e.preventDefault();
-              setTrashDrop(true);
-            }
-          }}
-          onDragLeave={() => setTrashDrop(false)}
-          onDrop={(e) => {
-            e.preventDefault();
-            setTrashDrop(false);
-            void deleteNodes(JSON.parse(e.dataTransfer.getData(DND_TYPE) || '[]'));
-          }}
-        >
-          <span className="nav-chev hidden" />
-          {fs.listDir(trash.id).length ? AppIcons.recycleFull(16) : AppIcons.recycle(16)}
-          <span>Recycle Bin</span>
-        </div>
-      )}
+      <Item
+        id="thispc"
+        current={current}
+        onNav={onNav}
+        icon={NavIcons.thispc()}
+        label="This PC"
+        chev={
+          <button
+            className={`nav-chev ${pcOpen ? 'open' : ''}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              setPcOpen(!pcOpen);
+            }}
+          >
+            <Glyph name="chevronRight" size={10} />
+          </button>
+        }
+      />
+      {pcOpen && <TreeNode id={fs.ROOT_ID} depth={1} current={current} onNav={onNav} />}
+      {!compact && <Item id="network" current={current} onNav={onNav} icon={NavIcons.network()} label="Network" />}
     </div>
   );
 }

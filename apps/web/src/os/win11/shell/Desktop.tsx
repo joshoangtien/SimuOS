@@ -19,7 +19,7 @@ export function nodeIcon(n: FsNode, size: number) {
     const sp = n.meta.special as string | undefined;
     return sp && SpecialFolderIcons[sp] ? SpecialFolderIcons[sp](size) : FolderIcon(size);
   }
-  if (isImageName(n.name) && n.content?.startsWith('data:')) return <ThumbIcon src={n.content} size={size} />;
+  if (isImageName(n.name) && n.content?.startsWith('data:')) return <ThumbIcon src={n.content} size={size} rotate={n.meta.rotation as number | undefined} />;
   return fileIconFor(n.name, size);
 }
 

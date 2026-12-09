@@ -188,6 +188,13 @@ export function itemMenu(
     ...(single && isImageName(first.name)
       ? [{ label: 'Set as desktop background', icon: <Glyph name="wallpaper" />, onClick: () => setAsWallpaper(first.id) }]
       : []),
+    ...(nodes.every((n) => n.kind === 'file')
+      ? [
+          nodes.every((n) => n.meta.favorite)
+            ? { label: 'Remove from Favorites', icon: <Glyph name="starOff" />, onClick: () => nodes.forEach((n) => fs.updateMeta(n.id, { favorite: false })) }
+            : { label: 'Add to Favorites', icon: <Glyph name="star" />, onClick: () => nodes.forEach((n) => fs.updateMeta(n.id, { favorite: true })) },
+        ]
+      : []),
     { separator: true },
     {
       label: 'Copy as path',
