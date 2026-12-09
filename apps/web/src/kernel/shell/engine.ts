@@ -755,9 +755,18 @@ export function splitList(line: string): { cmd: string; op: ';' | '&&' | '||' }[
 /** Runs a command line: lists joined by `;`, `&&`, `||`, each a pipeline with optional redirection. Returns success. */
 export async function execute(line: string, ctx: ShellContext): Promise<boolean> {
   let ok = true;
+  // Track `cd` within the line so later commands run in the new directory.
+  let cwd = ctx.cwd;
+  const live: ShellContext = {
+    ...ctx,
+    setCwd: (p) => {
+      cwd = p;
+      ctx.setCwd(p);
+    },
+  };
   for (const { cmd, op } of splitList(line)) {
     if ((op === '&&' && !ok) || (op === '||' && ok)) continue;
-    ok = await executePipeline(cmd, ctx);
+    ok = await executePipeline(cmd, { ...live, cwd });
   }
   return ok;
 }
