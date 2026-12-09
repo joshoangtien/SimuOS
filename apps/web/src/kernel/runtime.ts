@@ -4,7 +4,7 @@ import { notify } from './notifications';
 import { allSettings, loadSettings } from './settings';
 import { configureSync, flush, markInitialized, markSettingsDirty } from './sync';
 import type { FsNode, OsModule, WindowState } from './types';
-import { configureVfs, ensureRoot, getNode, loadNodes, ROOT_ID } from './vfs';
+import { configureVfs, ensureRoot, getNode, loadNodes, ROOT_ID, updateMeta } from './vfs';
 import { closeAllWindows, openWindow, sessionSnapshot } from './windows';
 
 export interface BootResult {
@@ -61,5 +61,7 @@ export function launchNode(nodeId: string) {
     notify('system', 'No app to open this file', n ? `There is no app associated with "${n.name}".` : '');
     return null;
   }
+  // Remember when files were last opened (File Explorer's Home > Recent uses it).
+  if (getNode(nodeId)?.kind === 'file') updateMeta(nodeId, { accessed: Date.now() });
   return openWindow(r[0], r[1]);
 }

@@ -131,6 +131,21 @@ const MAP = {
   addCircle: 'add_circle',
   displaySettings: 'desktop_edit',
   moreOptions: 'window_new',
+  // File Explorer
+  star: 'star',
+  starOff: 'star_off',
+  people: 'people',
+  filter: 'filter',
+  rotateLeft: 'arrow_rotate_counterclockwise',
+  rotateRight: 'arrow_rotate_clockwise',
+  detailsPane: 'panel_right',
+  folderOpen: 'folder_open',
+  newTab: 'add',
+  shareIos: 'share_ios',
+  collection: 'collections',
+  arrowDownload: 'arrow_download',
+  openExternal: 'open',
+  edited: 'edit',
 };
 
 const here = dirname(fileURLToPath(import.meta.url));

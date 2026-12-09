@@ -1,9 +1,23 @@
+.w11-window.app-explorer {
+  --xp-layer: color-mix(in srgb, var(--surface) 72%, var(--mica));
+  --xp-pane: var(--surface);
+}
+.w11[data-theme='dark'] .w11-window.app-explorer {
+  --xp-layer: #2b2b2b;
+  --xp-pane: #1c1c1c;
+}
+.xp-host {
+  height: 100%;
+}
 .xp {
   display: flex;
   flex-direction: column;
   height: 100%;
   outline: none;
-  background: var(--mica);
+  background: var(--xp-layer);
+}
+.xp[hidden] {
+  display: none;
 }
 .xp-addr-row {
   display: flex;
@@ -187,16 +201,7 @@
 .nav-item.sel {
   background: var(--sel);
 }
-.nav-item.sel::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 9px;
-  bottom: 9px;
-  width: 3px;
-  border-radius: 2px;
-  background: var(--accent-fg);
-}
+
 .nav-item.drop {
   outline: 1px solid var(--accent-fg);
   background: var(--sel-bg);
@@ -506,4 +511,534 @@
   min-width: 70px;
   text-align: right;
   justify-content: flex-end;
+}
+
+/* ---------- title bar tabs ---------- */
+.xp-tabs {
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+  min-width: 0;
+  flex: 1;
+  padding-right: 8px;
+  /* Empty strip space belongs to the title bar (drag / double-click to maximize). */
+  pointer-events: none;
+}
+.xp-tabs > * {
+  pointer-events: auto;
+}
+.xp-tab {
+  position: relative;
+  flex: 0 1 240px;
+  min-width: 72px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px 0 12px;
+  border-radius: 8px 8px 0 0;
+  font-size: 12px;
+  cursor: default;
+}
+.xp-tab:not(.on):hover {
+  background: var(--hover);
+}
+.xp-tab.on {
+  background: var(--xp-layer);
+  box-shadow: 0 0 0 1px var(--border);
+  clip-path: inset(-1px -1px 0 -1px);
+}
+.xp-tab:not(.on) + .xp-tab:not(.on)::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 9px;
+  bottom: 9px;
+  width: 1px;
+  background: var(--border-strong);
+}
+.xp-tab-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.xp-tab-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.xp-tab-x,
+.xp-tab-add {
+  border: none;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  flex: none;
+}
+.xp-tab-x {
+  width: 24px;
+  height: 24px;
+}
+.xp-tab-add {
+  width: 32px;
+  height: 28px;
+  margin: 0 0 2px 4px;
+}
+.xp-tab-x:hover,
+.xp-tab-add:hover {
+  background: var(--hover);
+}
+
+/* ---------- address row / command bar additions ---------- */
+.xp-crumb-chev {
+  border: none;
+  background: transparent;
+  width: 18px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  color: var(--text2);
+  padding: 0;
+}
+.xp-crumb-chev:hover {
+  background: var(--hover);
+}
+.xp-cmd-spacer {
+  flex: 1;
+}
+.xp-cmd.active {
+  background: var(--hover);
+}
+.xp-cmd.new svg:first-child {
+  color: inherit;
+}
+.xp-body {
+  background: var(--xp-pane);
+}
+.nav-pane {
+  background: var(--xp-pane);
+}
+.xp-content,
+.w11[data-theme='dark'] .xp-content {
+  background: var(--xp-pane);
+}
+.xp-status {
+  background: var(--xp-pane);
+}
+
+/* ---------- details pane ---------- */
+.xp-details {
+  width: 300px;
+  flex: none;
+  overflow: auto;
+  border-left: 1px solid var(--border);
+  padding: 20px 18px;
+  font-size: 12px;
+}
+.xp-details-hero {
+  height: 180px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 14px;
+}
+.xp-details-hero img {
+  max-width: 100%;
+  max-height: 180px;
+  border-radius: 4px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+.xp-details-name {
+  font-size: 16px;
+  font-weight: 600;
+  word-break: break-word;
+  margin-bottom: 14px;
+}
+.xp-details-hint {
+  color: var(--text2);
+  line-height: 1.5;
+}
+.xp-details-sec {
+  font-weight: 600;
+  font-size: 14px;
+  margin: 6px 0 10px;
+}
+.xp-details dl {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+.xp-details dt {
+  color: var(--text2);
+}
+.xp-details dd {
+  margin: 2px 0 0;
+  word-break: break-all;
+}
+
+/* ---------- Home ---------- */
+.xp-home {
+  flex: 1;
+  overflow: hidden auto;
+  padding: 8px 20px 20px 12px;
+}
+.xp-sec-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+}
+.xp-sec-toggle {
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+  color: var(--text2);
+}
+.xp-sec-toggle:hover {
+  background: var(--hover);
+}
+.xp-sec-toggle svg {
+  transition: transform 0.12s;
+}
+.xp-sec-toggle.open svg {
+  transform: rotate(90deg);
+}
+.xp-sec-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+.xp-sec-arrows {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+}
+.xp-sec-arrows button {
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  color: var(--text2);
+}
+.xp-sec-arrows button:hover {
+  background: var(--hover);
+}
+.xp-rec {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 2px 12px 36px;
+}
+.xp-card {
+  flex: 0 0 228px;
+  height: 192px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--xp-pane);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+}
+.xp-card:hover {
+  background: color-mix(in srgb, var(--xp-pane) 92%, var(--text));
+}
+.xp-card.sel {
+  border-color: var(--sel-border);
+  background: var(--sel-bg);
+}
+.xp-card-head,
+.xp-card-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  min-width: 0;
+}
+.xp-card-head > div,
+.xp-card-foot > div {
+  min-width: 0;
+}
+.xp-card-head > svg {
+  flex: none;
+  color: var(--text2);
+}
+.xp-card-why,
+.xp-card-name {
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.xp-card small {
+  display: block;
+  color: var(--text2);
+  font-size: 11px;
+}
+.xp-card-thumb {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--xp-pane) 94%, var(--text));
+}
+.xp-card-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.xp-card-thumb svg {
+  width: 72px;
+  height: 72px;
+}
+.xp-card-foot svg {
+  flex: none;
+}
+.xp-pills {
+  display: flex;
+  gap: 8px;
+}
+.xp-pill {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  border-radius: 15px;
+  border: 1px solid var(--ctl-border);
+  background: var(--ctl);
+  font-size: 13px;
+}
+.xp-pill:hover {
+  background: var(--hover);
+}
+.xp-pill.on {
+  background: var(--accent-fg);
+  border-color: transparent;
+  color: #fff;
+}
+.xp-hlist {
+  padding-left: 36px;
+}
+.xp-hrow {
+  display: grid;
+  grid-template-columns: 44px minmax(110px, 1.4fr) auto minmax(120px, 1fr) minmax(0, 0.8fr);
+  column-gap: 8px;
+  align-items: center;
+  height: 44px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-size: 12px;
+}
+.xp-hrow.head {
+  height: 40px;
+  color: var(--text2);
+  font-size: 13px;
+}
+.xp-hrow:not(.head):hover {
+  background: var(--hover);
+}
+.xp-hrow.sel {
+  background: var(--sel-bg);
+  border-color: var(--sel-border);
+}
+.xp-hrow-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+}
+.xp-hrow-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.xp-hrow-name > *,
+.xp-hrow-date {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.xp-hrow-name small,
+.xp-hrow-date {
+  color: var(--text2);
+  font-size: 12px;
+}
+.xp-hrow-actions {
+  display: flex;
+  gap: 4px;
+  visibility: hidden;
+}
+.xp-hrow:hover .xp-hrow-actions,
+.xp-hrow.sel .xp-hrow-actions {
+  visibility: visible;
+}
+.xp-hrow-actions button {
+  width: 32px;
+  height: 28px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  display: grid;
+  place-items: center;
+}
+.xp-hrow-actions button:hover {
+  background: var(--hover);
+}
+.xp-hrow-actions button.on {
+  color: #e8a300;
+}
+.xp-empty {
+  color: var(--text2);
+  font-size: 13px;
+  padding: 24px 8px;
+}
+
+/* ---------- Gallery / Network ---------- */
+.xp-gallery {
+  flex: 1;
+  overflow: auto;
+  padding: 8px 20px 20px;
+}
+.xp-gallery h3 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 12px 0 10px;
+}
+.xp-gal-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.xp-gal-item {
+  height: 160px;
+  flex: 1 0 220px;
+  max-width: 360px;
+  border-radius: 4px;
+  overflow: hidden;
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+}
+.xp-gal-item img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  display: block;
+}
+.xp-gal-item.sel {
+  outline-color: var(--accent-fg);
+}
+.xp-network {
+  flex: 1;
+  padding: 8px 16px;
+}
+.xp-infobar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 4px;
+  background: color-mix(in srgb, #fce100 22%, var(--xp-pane));
+  border: 1px solid color-mix(in srgb, #fce100 45%, transparent);
+  font-size: 13px;
+}
+
+/* ---------- file view: extra layouts ---------- */
+.fv-xl .fv-items,
+.fv-tiles .fv-items,
+.fv-small .fv-items {
+  display: grid;
+  gap: 2px;
+  padding-top: 6px;
+}
+.fv-xl .fv-items {
+  grid-template-columns: repeat(auto-fill, 236px);
+}
+.fv-xl .fv-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 6px;
+  gap: 4px;
+  text-align: center;
+  font-size: 12px;
+}
+.fv-xl .fv-icon {
+  height: 192px;
+}
+.fv-small .fv-items {
+  grid-template-columns: repeat(auto-fill, 220px);
+}
+.fv-small .fv-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  padding: 0 6px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.fv-tiles .fv-items {
+  grid-template-columns: repeat(auto-fill, 260px);
+}
+.fv-tiles .fv-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 64px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+.fv-tile-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.fv-tile-text > * {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fv-tile-text small {
+  color: var(--text2);
+}
+
+.w11[data-theme='dark'] .xp-pill.on {
+  color: #000;
+}
+
+/* Command bar collapses labels when the window gets narrow, like Windows 11. */
+.xp-cmdbar {
+  container-type: inline-size;
+  overflow: hidden;
+}
+@container (max-width: 1060px) {
+  .xp-cmd.ctx {
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+  .xp-cmd.ctx .lbl {
+    display: none;
+  }
+}
+@container (max-width: 720px) {
+  .xp-cmd .lbl2 {
+    display: none;
+  }
+  .xp-cmd {
+    padding: 0 8px;
+    gap: 4px;
+  }
 }

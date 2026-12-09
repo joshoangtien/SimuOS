@@ -63,6 +63,8 @@ export interface AppManifest {
   category?: string;
   /** Opened in a frame without chrome (e.g. the app draws its own title bar). */
   customChrome?: boolean;
+  /** The app draws tabs in the title bar (the frame leaves its icon and title out). */
+  tabbedTitlebar?: boolean;
 }
 
 export interface KernelConfig {

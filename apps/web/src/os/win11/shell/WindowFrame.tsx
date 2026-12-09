@@ -15,6 +15,7 @@ import {
 } from '../../../kernel/windows';
 import { Glyph } from '../icons';
 import { openMenu } from '../ui';
+import { TitlebarSlot } from './titlebarSlot';
 
 type Snap = 'left' | 'right' | 'max' | null;
 export const useSnapPreview = create<{ snap: Snap }>(() => ({ snap: null }));
@@ -52,6 +53,7 @@ function WindowFrame({ win, active }: { win: WindowState; active: boolean }) {
     return () => clearTimeout(t);
   }, []);
 
+  const [tabSlot, setTabSlot] = useState<HTMLElement | null>(null);
   const maximized = win.state === 'maximized';
   const minimized = win.state === 'minimized';
   const min = app.minSize ?? { w: 320, h: 200 };
@@ -62,7 +64,7 @@ function WindowFrame({ win, active }: { win: WindowState; active: boolean }) {
 
   // ---------------- drag (move) ----------------
   const onTitleDown = (e: RPE) => {
-    if (e.button !== 0 || (e.target as HTMLElement).closest('button')) return;
+    if (e.button !== 0 || (e.target as HTMLElement).closest('button, [data-nodrag]')) return;
     const startX = e.clientX;
     const startY = e.clientY;
     const node = ref.current!;
@@ -168,6 +170,7 @@ function WindowFrame({ win, active }: { win: WindowState; active: boolean }) {
 
   const Comp = app.component;
 
+
   return (
     <div
       ref={ref}
@@ -185,11 +188,22 @@ function WindowFrame({ win, active }: { win: WindowState; active: boolean }) {
       onPointerDownCapture={() => !active && focusWindow(win.id)}
       aria-hidden={minimized}
     >
-      <div className="w11-titlebar" onPointerDown={onTitleDown} onDoubleClick={(e) => !(e.target as HTMLElement).closest('button') && toggleMaximize(win.id)} onContextMenu={titleMenu}>
-        <span className="w11-titlebar-icon" onDoubleClick={() => void closeWindow(win.id)}>
-          {app.icon(16)}
-        </span>
-        <span className="w11-titlebar-text">{win.title}</span>
+      <div
+        className={`w11-titlebar ${app.tabbedTitlebar ? 'tabbed' : ''}`}
+        onPointerDown={onTitleDown}
+        onDoubleClick={(e) => !(e.target as HTMLElement).closest('button, [data-nodrag]') && toggleMaximize(win.id)}
+        onContextMenu={titleMenu}
+      >
+        {app.tabbedTitlebar ? (
+          <div className="w11-titlebar-tabs" ref={setTabSlot} />
+        ) : (
+          <>
+            <span className="w11-titlebar-icon" onDoubleClick={() => void closeWindow(win.id)}>
+              {app.icon(16)}
+            </span>
+            <span className="w11-titlebar-text">{win.title}</span>
+          </>
+        )}
         <div className="w11-captions">
           <button className="cap" title="Minimize" onClick={() => minimizeWindow(win.id)}>
             <Glyph name="min" size={10} weight={1} />
@@ -210,7 +224,9 @@ function WindowFrame({ win, active }: { win: WindowState; active: boolean }) {
         </div>
       </div>
       <div className="w11-window-body">
-        <Comp win={win} args={win.args ?? {}} />
+        <TitlebarSlot.Provider value={tabSlot}>
+          <Comp win={win} args={win.args ?? {}} />
+        </TitlebarSlot.Provider>
       </div>
       {!maximized &&
         ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'].map((d) => (

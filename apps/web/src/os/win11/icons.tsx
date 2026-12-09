@@ -195,7 +195,7 @@ export const FileImageIcon: IconFn = (s) =>
     ),
   );
 
-export const ThumbIcon = ({ src, size }: { src: string; size: number }) => (
+export const ThumbIcon = ({ src, size, rotate = 0 }: { src: string; size: number; rotate?: number }) => (
   <div
     style={{
       width: size,
@@ -214,6 +214,7 @@ export const ThumbIcon = ({ src, size }: { src: string; size: number }) => (
         borderRadius: 2,
         boxShadow: '0 1px 3px rgba(0,0,0,.35)',
         background: '#fff',
+        transform: rotate ? `rotate(${rotate}deg)` : undefined,
       }}
     />
   </div>
