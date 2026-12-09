@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "simuos-api",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@simuos/server", "dev"],
+      "port": 8787
+    },
+    {
+      "name": "simuos-web",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@simuos/web", "dev"],
+      "port": 5173
+    }
+  ]
+}
