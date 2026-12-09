@@ -99,11 +99,12 @@ const folderBase = (badge?: ReactNode) => {
   return (
     <>
       <defs>
-        {lin(back, ['#f2b731', '#d9931a'], 0, 7, 0, 41)}
-        {lin(front, ['#ffe58a', '#ffc53d'], 0, 12, 0, 41)}
+        {lin(back, ['#e6a40c', '#c78600'], 0, 7, 0, 41)}
+        {lin(front, ['#ffdc74', '#f5b30c'], 3, 12, 45, 41)}
       </defs>
       <path d={FOLDER_BACK} fill={`url(#${back})`} />
       <path d={FOLDER_FRONT} fill={`url(#${front})`} />
+      <path d="M3 18.5A3.5 3.5 0 0 1 6.5 15h12.3c.9 0 1.7-.3 2.4-.9l2.2-1.8c.6-.5 1.4-.8 2.2-.8h15.9a3.5 3.5 0 0 1 3.5 3.5v.8a3.5 3.5 0 0 0-3.5-3.5H25.1c-.8 0-1.6.3-2.2.8l-2.2 1.8c-.7.6-1.5.9-2.4.9H6.5A3.5 3.5 0 0 0 3 19.3z" fill="#ffeeb3" />
       <path d="M3 37.5V37a3.5 3.5 0 0 0 3.5 3.5h35A3.5 3.5 0 0 0 45 37v.5a3.5 3.5 0 0 1-3.5 3.5h-35A3.5 3.5 0 0 1 3 37.5z" fill="#e6a520" opacity=".6" />
       {badge && <g transform="translate(15 17)">{badge}</g>}
     </>
@@ -231,13 +232,14 @@ const gear = (fill: string, hole: string) => (
 
 export const AppIcons: Record<string, IconFn> = {
   explorer: (s) => {
-    const band = gid('xb');
+    const pocket = gid('xb');
     return svg(
       s,
       <>
         {folderBase()}
-        <defs>{lin(band, ['#3aa0f2', '#1667c7'], 0, 28, 0, 41)}</defs>
-        <path d="M3 28h42v9.5a3.5 3.5 0 0 1-3.5 3.5h-35A3.5 3.5 0 0 1 3 37.5z" fill={`url(#${band})`} />
+        <defs>{lin(pocket, ['#2ba3ec', '#0b5cb8'], 10, 29, 38, 41)}</defs>
+        <path d="M10 33.5A4.5 4.5 0 0 1 14.5 29h19a4.5 4.5 0 0 1 4.5 4.5V41H10z" fill={`url(#${pocket})`} />
+        <path d="M18 33.2h12" stroke="#0a4c9c" strokeWidth="1.3" strokeLinecap="round" />
       </>,
     );
   },
@@ -297,14 +299,20 @@ export const AppIcons: Record<string, IconFn> = {
   },
   terminal: (s) => {
     const body = gid('tb');
+    const strip = gid('ts');
+    const mark = gid('tc');
     return svg(
       s,
       <>
-        <defs>{lin(body, ['#3a3a3a', '#1c1c1c'], 0, 5, 0, 43)}</defs>
-        <rect x="3" y="5" width="42" height="38" rx="5" fill={`url(#${body})`} />
-        <path d="M3 10a5 5 0 0 1 5-5h32a5 5 0 0 1 5 5v2H3z" fill="#4a4a4a" />
-        <path d="m11 20 7.5 5.5L11 31" stroke="#5cc8ff" strokeWidth="2.8" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M22 33h13" stroke="#eaeaea" strokeWidth="2.8" strokeLinecap="round" />
+        <defs>
+          {lin(body, ['#4a4a4a', '#2c2c2c'], 3, 7, 45, 41)}
+          {lin(strip, ['#c9c9c9', '#707070'], 3, 0, 45, 0)}
+          {lin(mark, ['#f2f2f2', '#a9a9a9'], 0, 18, 0, 34)}
+        </defs>
+        <rect x="3" y="7" width="42" height="35" rx="3.5" fill={`url(#${body})`} />
+        <path d="M3 10.5A3.5 3.5 0 0 1 6.5 7h35a3.5 3.5 0 0 1 3.5 3.5V13H3z" fill={`url(#${strip})`} />
+        <path d="m10.5 19.5 7 6.5-7 6.5" stroke={`url(#${mark})`} strokeWidth="3.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        <rect x="22" y="30" width="15" height="4.4" rx="1.2" fill="#e8e8e8" />
       </>,
     );
   },
@@ -397,19 +405,26 @@ export const AppIcons: Record<string, IconFn> = {
   // Generic web browser (original design, not a vendor logo).
   edge: (s) => {
     const g = gid('br');
-    const hl = gid('bh');
+    const glow = gid('bg');
+    const shade = gid('bs');
     return svg(
       s,
       <>
         <defs>
-          {lin(g, ['#41d1c4', '#0f63c9'], 6, 4, 40, 44)}
-          {lin(hl, ['#ffffff', '#ffffff00'], 0, 4, 0, 26)}
+          {lin(g, ['#43d6a0', '#1176d4'], 40, 6, 10, 42)}
+          <radialGradient id={glow} cx="34" cy="13" r="18" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#7ef08a" stopOpacity=".9" />
+            <stop offset="1" stopColor="#7ef08a" stopOpacity="0" />
+          </radialGradient>
+          {lin(shade, ['#0b4fa8', '#0b4fa800'], 0, 45, 0, 24)}
         </defs>
         <circle cx="24" cy="24" r="21" fill={`url(#${g})`} />
-        <ellipse cx="24" cy="24" rx="9" ry="21" fill="none" stroke="#fff" strokeOpacity=".85" strokeWidth="2" />
-        <path d="M3.6 19h40.8M3.6 29h40.8" stroke="#fff" strokeOpacity=".85" strokeWidth="2" />
-        <path d="M24 3v42" stroke="#fff" strokeOpacity=".85" strokeWidth="2" />
-        <circle cx="24" cy="24" r="21" fill={`url(#${hl})`} opacity=".18" />
+        <circle cx="24" cy="24" r="21" fill={`url(#${glow})`} />
+        <path d="M3 24a21 21 0 0 0 42 0z" fill={`url(#${shade})`} />
+        <g fill="none" stroke="#fff" strokeOpacity=".8" strokeWidth="1.8">
+          <ellipse cx="24" cy="24" rx="8.5" ry="20.5" />
+          <path d="M5 17.5h38M5 30.5h38M24 3.5v41" />
+        </g>
       </>,
     );
   },
