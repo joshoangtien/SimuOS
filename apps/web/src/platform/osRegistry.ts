@@ -31,9 +31,10 @@ export const OS_LIST: OsEntry[] = [
     name: 'Ubuntu',
     version: '24.04 LTS',
     vendor: 'Canonical',
-    description: 'GNOME với Dock, Activities Overview, Files và Terminal bash.',
-    status: 'soon',
+    description: 'GNOME 46 với Dock, Activities Overview, Files, Terminal bash và apt.',
+    status: 'available',
     accent: '#e95420',
+    load: () => import('../os/ubuntu').then((m) => m.default),
   },
   {
     id: 'debian',
