@@ -6,8 +6,8 @@ import { launchNode } from '../../../kernel/runtime';
 import { clipCopy, clipCut, useFileClipboard } from '../../../kernel/clipboard';
 import type { FsNode } from '../../../kernel/types';
 import { AppIcons, FolderIcon, Glyph, ThumbIcon, fileIconFor, isImageName, SpecialFolderIcons } from '../icons';
-import { openMenu, useUi, alertDialog } from '../ui';
-import { DND_TYPE, deleteNodes, folderMenu, itemMenu, pasteInto, run, specialDir } from '../fileops';
+import { openMenu, useUi, alertDialog, type MenuItem } from '../ui';
+import { DND_TYPE, deleteNodes, itemMenu, newFolder, newTextFile, pasteInto, run, showProperties, specialDir } from '../fileops';
 
 type Pos = { c: number; r: number };
 const SIZES = { small: { w: 72, h: 70, icon: 32 }, medium: { w: 80, h: 96, icon: 48 }, large: { w: 104, h: 124, icon: 72 } } as const;
@@ -30,6 +30,9 @@ export default function Desktop() {
   const [layout, setLayout] = useSetting<Record<string, Pos>>('win.desktopLayout', {});
   const [sizeKey, setSizeKey] = useSetting<keyof typeof SIZES>('win.iconSize', 'medium');
   const [showIcons, setShowIcons] = useSetting('win.showDesktopIcons', true);
+  const [autoArrange, setAutoArrange] = useSetting('win.desktopAutoArrange', false);
+  const [alignGrid, setAlignGrid] = useSetting('win.desktopAlignGrid', true);
+  const [refreshing, setRefreshing] = useState(false);
   const size = SIZES[sizeKey] ?? SIZES.medium;
   const [selected, setSelected] = useState<string[]>([]);
   const renaming = useUi((s) => s.renamingDesktop);
@@ -48,7 +51,7 @@ export default function Desktop() {
     const out: { key: string; pos: Pos }[] = [];
     const pending: string[] = [];
     for (const k of keys) {
-      const p = layout[k];
+      const p = autoArrange ? undefined : layout[k];
       if (p && !used.has(`${p.c},${p.r}`) && p.r < rows) {
         used.add(`${p.c},${p.r}`);
         out.push({ key: k, pos: p });
@@ -62,7 +65,7 @@ export default function Desktop() {
       out.push({ key: k, pos });
     }
     return out;
-  }, [children, layout, rows]);
+  }, [children, layout, rows, autoArrange]);
 
   // Persist auto-assigned positions so icons don't jump around later.
   useEffect(() => {
@@ -204,42 +207,87 @@ export default function Desktop() {
     } else if (e.ctrlKey && e.key.toLowerCase() === 'c' && ids.length) clipCopy(ids);
     else if (e.ctrlKey && e.key.toLowerCase() === 'x' && ids.length) clipCut(ids);
     else if (e.ctrlKey && e.key.toLowerCase() === 'v') void pasteInto(desktop.id);
+    else if (e.ctrlKey && e.shiftKey && /^Digit[234]$/.test(e.code)) {
+      e.preventDefault();
+      setSizeKey(({ Digit2: 'large', Digit3: 'medium', Digit4: 'small' } as const)[e.code as 'Digit2']);
+    } else if (e.key === 'F5') refresh();
+  };
+
+  const refresh = () => {
+    setRefreshing(true);
+    setTimeout(() => setRefreshing(false), 90);
   };
 
   const bgMenu = (e: React.MouseEvent) => {
     e.preventDefault();
     if (e.target !== e.currentTarget) return;
     setSelected([]);
-    openMenu(
-      e,
-      folderMenu(desktop.id, {
-        onCreated: (id) => {
-          const rect = rootRef.current!.getBoundingClientRect();
-          setLayout({ ...layout, [id]: cellFromPoint(e.clientX - rect.left, e.clientY - rect.top) });
-          setSelected([id]);
-          startRename(id);
-        },
-        view: [
-          { label: 'Large icons', checked: sizeKey === 'large', radio: true, onClick: () => setSizeKey('large') },
-          { label: 'Medium icons', checked: sizeKey === 'medium', radio: true, onClick: () => setSizeKey('medium') },
-          { label: 'Small icons', checked: sizeKey === 'small', radio: true, onClick: () => setSizeKey('small') },
-          { separator: true },
-          { label: 'Show desktop icons', checked: showIcons, onClick: () => setShowIcons(!showIcons) },
-        ],
-        sort: [
-          { label: 'Name', onClick: () => sortBy('name') },
-          { label: 'Size', onClick: () => sortBy('size') },
-          { label: 'Item type', onClick: () => sortBy('type') },
-          { label: 'Date modified', onClick: () => sortBy('date') },
-        ],
-        extra: [
-          { separator: true },
-          { label: 'Display settings', icon: <Glyph name="display" />, onClick: () => openWindow('settings', { page: 'display' }) },
-          { label: 'Personalize', icon: <Glyph name="palette" />, onClick: () => openWindow('settings', { page: 'background' }) },
-          { separator: true },
-        ],
-      }),
-    );
+    const onCreated = (id: string) => {
+      const rect = rootRef.current!.getBoundingClientRect();
+      setLayout({ ...layout, [id]: cellFromPoint(e.clientX - rect.left, e.clientY - rect.top) });
+      setSelected([id]);
+      startRename(id);
+    };
+    const canPaste = useFileClipboard.getState().mode !== null;
+    const view: MenuItem[] = [
+      { label: 'Large icons', icon: <Glyph name="largeIcons" />, shortcut: 'Ctrl+Shift+2', checked: sizeKey === 'large', radio: true, onClick: () => setSizeKey('large') },
+      { label: 'Medium icons', icon: <Glyph name="mediumIcons" />, shortcut: 'Ctrl+Shift+3', checked: sizeKey === 'medium', radio: true, onClick: () => setSizeKey('medium') },
+      { label: 'Small icons', icon: <Glyph name="smallIcons" />, shortcut: 'Ctrl+Shift+4', checked: sizeKey === 'small', radio: true, onClick: () => setSizeKey('small') },
+      { separator: true },
+      { label: 'Auto arrange icons', icon: <Glyph name="autoArrange" />, accent: true, checked: autoArrange, onClick: () => setAutoArrange(!autoArrange) },
+      { label: 'Align icons to grid', icon: <Glyph name="alignGrid" />, checked: alignGrid, onClick: () => setAlignGrid(!alignGrid) },
+      { separator: true },
+      { label: 'Show desktop icons', icon: <Glyph name="showDesktop" />, accent: true, checked: showIcons, onClick: () => setShowIcons(!showIcons) },
+    ];
+    const sort: MenuItem[] = [
+      { label: 'Name', onClick: () => sortBy('name') },
+      { label: 'Size', onClick: () => sortBy('size') },
+      { label: 'Item type', onClick: () => sortBy('type') },
+      { label: 'Date modified', onClick: () => sortBy('date') },
+    ];
+    const newItems: MenuItem[] = [
+      { label: 'Folder', icon: FolderIcon(16), onClick: () => void run(() => onCreated(newFolder(desktop.id).id)) },
+      { separator: true },
+      { label: 'Text Document', icon: fileIconFor('a.txt', 16), onClick: () => void run(() => onCreated(newTextFile(desktop.id).id)) },
+    ];
+    const terminal = () => openWindow('terminal', { cwd: fs.pathOf(desktop.id) });
+    const display = () => openWindow('settings', { page: 'display' });
+    const personalize = () => openWindow('settings', { page: 'background' });
+    const paste = () => void pasteInto(desktop.id);
+    const at = { clientX: e.clientX, clientY: e.clientY };
+    // Windows 10 style menu behind "Show more options" (Shift+F10).
+    const classic = (): MenuItem[] => [
+      { label: 'View', submenu: view.filter((i) => !i.separator).map(({ icon: _i, shortcut: _s, ...rest }) => rest) },
+      { label: 'Sort by', submenu: sort },
+      { label: 'Refresh', onClick: refresh },
+      { separator: true },
+      { label: 'Paste', disabled: !canPaste, onClick: paste },
+      { label: 'Paste shortcut', disabled: true },
+      { separator: true },
+      { label: 'Open in Terminal', icon: <Glyph name="terminal" />, onClick: terminal },
+      { separator: true },
+      { label: 'New', submenu: newItems },
+      { separator: true },
+      { label: 'Display settings', icon: <Glyph name="displaySettings" />, onClick: display },
+      { label: 'Personalize', icon: <Glyph name="brush" />, onClick: personalize },
+      { separator: true },
+      { label: 'Properties', onClick: () => showProperties(desktop.id) },
+    ];
+    openMenu(e, [
+      { label: 'View', icon: <Glyph name="smallIcons" />, submenu: view },
+      { label: 'Sort by', icon: <Glyph name="sort" />, submenu: sort },
+      { label: 'Refresh', icon: <Glyph name="refresh" />, shortcut: 'F5', onClick: refresh },
+      { separator: true },
+      ...(canPaste ? [{ label: 'Paste', icon: <Glyph name="paste" />, shortcut: 'Ctrl+V', onClick: paste }] : []),
+      { label: 'New', icon: <Glyph name="addCircle" />, submenu: newItems },
+      { separator: true },
+      { label: 'Display settings', icon: <Glyph name="displaySettings" />, accent: true, onClick: display },
+      { label: 'Personalize', icon: <Glyph name="brush" />, accent: true, onClick: personalize },
+      { separator: true },
+      { label: 'Open in Terminal', icon: AppIcons.terminal(16), onClick: terminal },
+      { separator: true },
+      { label: 'Show more options', icon: <Glyph name="moreOptions" />, shortcut: 'Shift+F10', onClick: () => setTimeout(() => openMenu(at, classic(), undefined, 'classic')) },
+    ]);
   };
 
   const itemContext = (e: React.MouseEvent, key: string) => {
@@ -283,6 +331,7 @@ export default function Desktop() {
       onDrop={(e) => void onDrop(e)}
     >
       {showIcons &&
+        !refreshing &&
         items.map(({ key, pos }) => {
           const node = key === RECYCLE ? null : fs.getNode(key);
           if (key !== RECYCLE && !node) return null;

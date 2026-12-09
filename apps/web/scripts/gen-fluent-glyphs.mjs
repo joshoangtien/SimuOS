@@ -121,6 +121,16 @@ const MAP = {
   drive: 'hard_drive',
   user: 'person',
   edge: 'globe',
+  // desktop context menu
+  largeIcons: 'laptop',
+  mediumIcons: 'desktop_mac',
+  smallIcons: 'grid',
+  autoArrange: 'flash',
+  alignGrid: 'crop',
+  showDesktop: 'desktop_checkmark',
+  addCircle: 'add_circle',
+  displaySettings: 'desktop_edit',
+  moreOptions: 'window_new',
 };
 
 const here = dirname(fileURLToPath(import.meta.url));

@@ -1292,6 +1292,39 @@
   background: var(--border);
   margin: 4px -4px;
 }
+.w11-menu-check {
+  width: 20px;
+  margin-left: 4px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.w11-menu-icon.acc {
+  color: var(--accent-fg, var(--accent));
+}
+/* "Show more options": the denser Windows 10 style menu. */
+.w11-menu.classic {
+  border-radius: 4px;
+  padding: 3px 0;
+  font-size: 12px;
+  min-width: 260px;
+  animation: none;
+}
+.w11-menu.classic .w11-menu-item {
+  height: 24px;
+  border-radius: 0;
+  padding-right: 8px;
+}
+.w11-menu.classic .w11-menu-icon {
+  width: 28px;
+}
+.w11-menu.classic .w11-menu-icon svg {
+  width: 14px;
+  height: 14px;
+}
+.w11-menu.classic .w11-menu-sep {
+  margin: 3px 2px 3px 32px;
+}
 
 /* ---------- dialogs ---------- */
 .w11-dialog-bg {

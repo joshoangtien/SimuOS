@@ -2,7 +2,9 @@ import { useLayoutEffect, useRef, useState, useEffect } from 'react';
 import { closeMenu, useUi, type MenuItem } from '../ui';
 import { Glyph } from '../icons';
 
-function MenuList({ items, x, y, quick, depth = 0, parentLeft = 0 }: { items: MenuItem[]; x: number; y: number; quick?: { icon: React.ReactNode; label: string; onClick: () => void; disabled?: boolean }[]; depth?: number; parentLeft?: number }) {
+function MenuList({ items, x, y, quick, depth = 0, parentLeft = 0, variant }: { items: MenuItem[]; x: number; y: number; quick?: { icon: React.ReactNode; label: string; onClick: () => void; disabled?: boolean }[]; depth?: number; parentLeft?: number; variant?: 'classic' }) {
+  // Lists with both check marks and icons get a separate check column, like Windows 11.
+  const checkCol = items.some((i) => i.checked !== undefined) && items.some((i) => i.icon);
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState({ x, y, ready: false });
   const [sub, setSub] = useState<{ idx: number; x: number; y: number } | null>(null);
@@ -28,7 +30,7 @@ function MenuList({ items, x, y, quick, depth = 0, parentLeft = 0 }: { items: Me
     <>
     <div
       ref={ref}
-      className="w11-menu acrylic"
+      className={`w11-menu acrylic ${variant === 'classic' ? 'classic' : ''}`}
       style={{ left: pos.x, top: pos.y, visibility: pos.ready ? 'visible' : 'hidden' }}
       onPointerDown={(e) => e.stopPropagation()}
       onContextMenu={(e) => e.preventDefault()}
@@ -57,9 +59,16 @@ function MenuList({ items, x, y, quick, depth = 0, parentLeft = 0 }: { items: Me
               else subTimer.current = setTimeout(() => setSub(null), 200);
             }}
           >
-            <span className="w11-menu-icon">
-              {it.checked ? <Glyph name={it.radio ? 'dot' : 'check'} /> : it.icon}
-            </span>
+            {checkCol ? (
+              <>
+                <span className="w11-menu-check">{it.checked && <Glyph name={it.radio ? 'dot' : 'check'} size={14} />}</span>
+                <span className={`w11-menu-icon ${it.accent ? 'acc' : ''}`}>{it.icon}</span>
+              </>
+            ) : (
+              <span className={`w11-menu-icon ${it.accent ? 'acc' : ''}`}>
+                {it.checked ? <Glyph name={it.radio ? 'dot' : 'check'} /> : it.icon}
+              </span>
+            )}
             <span className="w11-menu-label">{it.label}</span>
             {it.shortcut && <span className="w11-menu-sc">{it.shortcut}</span>}
             {it.submenu && <Glyph name="chevronRight" size={12} className="w11-menu-arrow" />}
@@ -68,7 +77,7 @@ function MenuList({ items, x, y, quick, depth = 0, parentLeft = 0 }: { items: Me
       )}
     </div>
       {sub && items[sub.idx]?.submenu && (
-        <MenuList items={items[sub.idx].submenu!} x={sub.x} y={sub.y} depth={depth + 1} parentLeft={pos.x} />
+        <MenuList items={items[sub.idx].submenu!} x={sub.x} y={sub.y} depth={depth + 1} parentLeft={pos.x} variant={variant} />
       )}
     </>
   );
@@ -90,5 +99,5 @@ export default function ContextMenu() {
     };
   }, [menu]);
   if (!menu) return null;
-  return <MenuList key={`${menu.x},${menu.y}`} items={menu.items} x={menu.x} y={menu.y} quick={menu.quick} />;
+  return <MenuList key={`${menu.x},${menu.y}`} items={menu.items} x={menu.x} y={menu.y} quick={menu.quick} variant={menu.variant} />;
 }
