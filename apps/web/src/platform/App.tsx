@@ -4,6 +4,7 @@ import AuthScreen from './AuthScreen';
 import OsPicker from './OsPicker';
 import OsHost from './OsHost';
 import { OS_LIST } from './osRegistry';
+import { enterImmersive } from './immersive';
 
 type View = { name: 'loading' } | { name: 'auth' } | { name: 'picker' } | { name: 'os'; osId: string };
 
@@ -58,7 +59,10 @@ export default function App() {
   return (
     <OsPicker
       user={user}
-      onPick={(osId) => go({ name: 'os', osId })}
+      onPick={(osId) => {
+        void enterImmersive(); // inside the click: fullscreen needs a user gesture
+        go({ name: 'os', osId });
+      }}
       onLogout={async () => {
         await api.post('/auth/logout');
         setUser(null);

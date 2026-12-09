@@ -4,12 +4,16 @@ import { OS_LIST } from './osRegistry';
 import type { OsModule } from '../kernel/types';
 import { bootEnvironment, shutdownEnvironment, type BootResult } from '../kernel/runtime';
 import { flushOnUnload } from '../kernel/sync';
+import { startImmersive } from './immersive';
 
 /** Loads an OS module + its environment, then hands control to the OS shell. */
 export default function OsHost({ osId, user, onExit }: { osId: string; user: User; onExit: () => void }) {
   const [mod, setMod] = useState<OsModule | null>(null);
   const [boot, setBoot] = useState<BootResult | null>(null);
   const [error, setError] = useState('');
+
+  // Full screen + browser-shortcut blocking while this OS runs.
+  useEffect(() => startImmersive(), []);
 
   useEffect(() => {
     let cancelled = false;
