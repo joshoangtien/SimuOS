@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api, type EnvInfo, type User } from './api';
 import { Logo } from './Logo';
 import { OS_LIST, type OsEntry } from './osRegistry';
+import { immersiveEnabled, immersiveSupport, setImmersiveEnabled } from './immersive';
 
 const fmtBytes = (b: number) =>
   b < 1024 ? `${b} B` : b < 1048576 ? `${(b / 1024).toFixed(1)} KB` : `${(b / 1048576).toFixed(1)} MB`;
@@ -45,6 +46,7 @@ export default function OsPicker({
 }) {
   const [envs, setEnvs] = useState<EnvInfo[]>([]);
   const [confirmReset, setConfirmReset] = useState<EnvInfo | null>(null);
+  const [immersive, setImmersive] = useState(immersiveEnabled);
 
   const load = () => api.get<{ envs: EnvInfo[] }>('/envs').then((r) => setEnvs(r.envs)).catch(() => {});
   useEffect(() => void load(), []);
@@ -59,6 +61,25 @@ export default function OsPicker({
             <div className="pf-user-name">{user.displayName}</div>
             <div className="pf-muted">@{user.username}</div>
           </div>
+          {immersiveSupport.fullscreen && (
+            <button
+              className={`pf-toggle ${immersive ? 'on' : ''}`}
+              role="switch"
+              aria-checked={immersive}
+              title={
+                immersiveSupport.keyboardLock
+                  ? 'Mở OS ở chế độ toàn màn hình và giữ các phím tắt (Esc, Ctrl+W, F11…) cho OS. Giữ Esc khoảng 2 giây để thoát toàn màn hình.'
+                  : 'Mở OS ở chế độ toàn màn hình và chặn phần lớn phím tắt của trình duyệt. Trình duyệt này không hỗ trợ khoá bàn phím, nên Esc vẫn thoát toàn màn hình.'
+              }
+              onClick={() => {
+                setImmersiveEnabled(!immersive);
+                setImmersive(!immersive);
+              }}
+            >
+              <i />
+              Toàn màn hình
+            </button>
+          )}
           <button className="pf-btn pf-btn-ghost" onClick={onLogout}>
             Đăng xuất
           </button>
