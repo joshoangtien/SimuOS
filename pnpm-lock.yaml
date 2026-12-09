@@ -42,6 +42,9 @@ importers:
         specifier: ^5.1.0
         version: 5.1.0(@types/react@19.3.3)(react@19.3.1)
     devDependencies:
+      '@fluentui/svg-icons':
+        specifier: ^1.1.347
+        version: 1.1.347
       '@types/react':
         specifier: ^19.3.3
         version: 19.3.3
@@ -215,6 +218,9 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@fluentui/svg-icons@1.1.347':
+    resolution: {integrity: sha512-PnSrUSMa46PUIYtGoKLRrsWvfe5NtDRb4plCoAdggVGyimT36rqOiNWSa3tsAtWY2rS+Z2XD43sjqAZYgMREJg==}
 
   '@hono/node-server@2.1.11':
     resolution: {integrity: sha512-KzKz9vl4vvr1vgLHamj+g5uonbrj5NwAdO3yzOS6cd2HjALVeOgTgeZOyAzNxejbkfOOPIcvuf/Tg8l1pEFLog==}
@@ -783,6 +789,8 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.2':
     optional: true
+
+  '@fluentui/svg-icons@1.1.347': {}
 
   '@hono/node-server@2.1.11(hono@5.0.0)':
     dependencies:

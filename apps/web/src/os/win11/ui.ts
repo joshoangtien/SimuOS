@@ -13,6 +13,8 @@ export interface MenuItem {
   submenu?: MenuItem[];
   separator?: boolean;
   danger?: boolean;
+  /** Tint the icon with the accent colour, as Windows 11 does for some commands. */
+  accent?: boolean;
 }
 
 export interface QuickAction {
@@ -27,6 +29,8 @@ interface Menu {
   y: number;
   items: MenuItem[];
   quick?: QuickAction[];
+  /** 'classic' = the Windows 10 style menu behind "Show more options". */
+  variant?: 'classic';
 }
 
 export type Panel = 'start' | 'quick' | 'notifications' | 'search' | null;
@@ -67,8 +71,13 @@ export const useUi = create<UiState>(() => ({
   renamingDesktop: null,
 }));
 
-export function openMenu(e: { clientX: number; clientY: number }, items: MenuItem[], quick?: QuickAction[]) {
-  useUi.setState({ menu: { x: e.clientX, y: e.clientY, items, quick } });
+export function openMenu(
+  e: { clientX: number; clientY: number },
+  items: MenuItem[],
+  quick?: QuickAction[],
+  variant?: 'classic',
+) {
+  useUi.setState({ menu: { x: e.clientX, y: e.clientY, items, quick, variant } });
 }
 export const closeMenu = () => useUi.setState({ menu: null });
 
