@@ -58,7 +58,7 @@ function MenuList({ items, x, y, quick, depth = 0, parentLeft = 0 }: { items: Me
             }}
           >
             <span className="w11-menu-icon">
-              {it.checked ? <Glyph name={it.radio ? 'more' : 'check'} weight={it.radio ? 3 : 1.3} /> : it.icon}
+              {it.checked ? <Glyph name={it.radio ? 'dot' : 'check'} /> : it.icon}
             </span>
             <span className="w11-menu-label">{it.label}</span>
             {it.shortcut && <span className="w11-menu-sc">{it.shortcut}</span>}

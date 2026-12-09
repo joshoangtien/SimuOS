@@ -204,7 +204,7 @@ function WindowFrame({ win, active }: { win: WindowState; active: boolean }) {
             <Glyph name={maximized || win.snap ? 'restore' : 'max'} size={10} weight={1} />
           </button>
           <button className="cap close" title="Close" onClick={() => void closeWindow(win.id)}>
-            <Glyph name="close" size={10} weight={1} />
+            <Glyph name="chromeClose" size={10} weight={1} />
           </button>
           {flyout && <SnapFlyout id={win.id} onClose={() => setFlyout(false)} />}
         </div>

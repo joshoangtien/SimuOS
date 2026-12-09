@@ -106,7 +106,7 @@ function FileDialogInner() {
         <div className="w11-filedlg-title">
           <span>{spec.title ?? (spec.mode === 'open' ? 'Open' : 'Save As')}</span>
           <button className="cap close" onClick={() => spec.resolve(null)}>
-            <Glyph name="close" size={10} weight={1} />
+            <Glyph name="chromeClose" size={10} weight={1} />
           </button>
         </div>
         <div className="xp-addr-row">
