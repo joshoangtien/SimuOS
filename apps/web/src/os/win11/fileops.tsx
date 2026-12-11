@@ -26,7 +26,7 @@ export function fmtDate(t: number) {
     year: 'numeric',
     hour: 'numeric',
     minute: '2-digit',
-  });
+  }).replace(',', '');
 }
 
 export function typeName(n: FsNode) {

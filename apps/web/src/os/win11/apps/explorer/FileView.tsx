@@ -36,6 +36,9 @@ export interface FileViewProps {
   showExt?: boolean;
 }
 
+/** Details view sizes are always whole KB, rounded up, like Windows ("1 KB", "1,024 KB"). */
+const kbSize = (b: number) => `${Math.ceil(b / 1024).toLocaleString('en-US')} KB`;
+
 export function sortNodes(items: FsNode[], sort: { key: SortKey; asc: boolean }) {
   const dir = sort.asc ? 1 : -1;
   return [...items].sort((a, b) => {
@@ -165,7 +168,7 @@ export default function FileView(p: FileViewProps) {
               onClick={() => k !== 'location' && p.onSort?.(k as SortKey)}
             >
               {label}
-              {p.sort.key === k && <Glyph name={p.sort.asc ? 'chevronUp' : 'chevronDown'} size={10} />}
+              {p.sort.key === k && <Glyph name={p.sort.asc ? 'chevronUp' : 'chevronDown'} size={10} className="fv-sort" />}
             </button>
           ))}
         </div>
@@ -222,7 +225,7 @@ export default function FileView(p: FileViewProps) {
                     {fmtDate(p.trashView ? ((n.meta.trashedAt as number) ?? n.modified) : n.modified)}
                   </span>
                   <span className="fv-col fv-col-type">{typeName(n)}</span>
-                  <span className="fv-col fv-col-size">{n.kind === 'file' ? fmtSize(fs.sizeOf(n)) : ''}</span>
+                  <span className="fv-col fv-col-size">{n.kind === 'file' ? kbSize(fs.sizeOf(n)) : ''}</span>
                 </>
               ) : p.view === 'tiles' ? (
                 <span className="fv-tile-text">

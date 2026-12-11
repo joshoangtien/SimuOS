@@ -22,7 +22,7 @@ function TreeNode({ id, depth, current, onNav }: { id: string; depth: number; cu
     <>
       <div
         className={`nav-item ${current === id ? 'sel' : ''} ${drop ? 'drop' : ''}`}
-        style={{ paddingLeft: 8 + depth * 14 }}
+        style={{ paddingLeft: 7 + depth * 8 }}
         onClick={() => onNav(id)}
         onDragOver={(e) => {
           if (e.dataTransfer.types.includes(DND_TYPE)) {
@@ -45,7 +45,7 @@ function TreeNode({ id, depth, current, onNav }: { id: string; depth: number; cu
             setOpen(!open);
           }}
         >
-          <Glyph name="chevronRight" size={10} />
+          <Glyph name="chevronRight" size={12} />
         </button>
         {id === fs.ROOT_ID ? NavIcons.drive() : sp && NavIcons[sp] ? NavIcons[sp]() : FolderIcon(16)}
         <span>{node.name || 'Local Disk (C:)'}</span>
@@ -95,7 +95,7 @@ export default function NavPane({ current, onNav, compact }: { current: Loc; onN
               setPcOpen(!pcOpen);
             }}
           >
-            <Glyph name="chevronRight" size={10} />
+            <Glyph name="chevronRight" size={12} />
           </button>
         }
       />

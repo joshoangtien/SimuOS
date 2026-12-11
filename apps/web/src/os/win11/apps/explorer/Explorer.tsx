@@ -196,7 +196,7 @@ export default function Explorer({ win, args }: AppProps) {
         </div>
       ))}
       <button className="xp-tab-add" data-nodrag title="Add new tab (Ctrl+T)" onClick={() => addTab()}>
-        <Glyph name="newTab" size={16} />
+        <Glyph name="newTab" size={13} />
       </button>
     </div>
   );
@@ -491,39 +491,61 @@ function ExplorerTab({
             />
           ) : (
             <>
-              <span className="xp-addr-icon">{isVirtual(loc) ? <Glyph name={loc === 'home' ? 'home' : loc === 'gallery' ? 'image' : loc === 'network' ? 'globe' : 'system'} /> : locIcon(loc)}</span>
-              <Glyph name="chevronRight" size={10} className="xp-crumb-sep" />
-              {crumbs(loc).map((c, i, arr) => (
-                <span key={c.loc} className="xp-crumb-wrap">
-                  <button
-                    className="xp-crumb"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      navigate(c.loc);
-                    }}
-                  >
-                    {c.name}
-                  </button>
-                  {i < arr.length - 1 && (
+              <span className="xp-addr-icon">{locIcon(loc)}</span>
+              <button
+                className="xp-crumb-chev first"
+                title="Locations"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  const home = kernelConfig().homePath;
+                  dropdown(e, [
+                    { label: 'Home', icon: NavIcons.home(), onClick: () => navigate('home') },
+                    { label: 'Gallery', icon: NavIcons.gallery(), onClick: () => navigate('gallery') },
+                    { separator: true },
+                    ...QUICK.map((q) => ({ label: q, icon: NavIcons[q.toLowerCase()](), onClick: () => { const n = fs.resolvePath(`${home}/${q}`); if (n) navigate(n.id); } })),
+                    { separator: true },
+                    { label: 'This PC', icon: NavIcons.thispc(), onClick: () => navigate('thispc') },
+                    { label: 'Network', icon: NavIcons.network(), onClick: () => navigate('network') },
+                  ]);
+                }}
+              >
+                <Glyph name="chevronRight" size={12} />
+              </button>
+              {crumbs(loc).map((c, i, arr) => {
+                const kids = c.loc === 'thispc' ? [fs.getNode(fs.ROOT_ID)!] : isVirtual(c.loc) ? [] : fs.listDir(c.loc).filter((n) => n.kind === 'dir' && !n.meta.hidden);
+                // Like Windows, the last segment only gets a chevron when it has subfolders.
+                const chev = i < arr.length - 1 || kids.length > 0;
+                return (
+                  <span key={c.loc} className="xp-crumb-wrap">
                     <button
-                      className="xp-crumb-chev"
-                      title="Subfolders"
+                      className="xp-crumb"
                       onClick={(e) => {
                         e.stopPropagation();
-                        const kids = c.loc === 'thispc' ? [fs.getNode(fs.ROOT_ID)!] : fs.listDir(c.loc).filter((n) => n.kind === 'dir' && !n.meta.hidden);
-                        dropdown(
-                          e,
-                          kids.length
-                            ? kids.sort((a, b) => a.name.localeCompare(b.name)).map((k) => ({ label: k.name || 'Local Disk (C:)', icon: FolderIcon(16), onClick: () => navigate(k.id) }))
-                            : [{ label: 'No subfolders', disabled: true }],
-                        );
+                        navigate(c.loc);
                       }}
                     >
-                      <Glyph name="chevronRight" size={10} />
+                      {c.name}
                     </button>
-                  )}
-                </span>
-              ))}
+                    {chev && (
+                      <button
+                        className="xp-crumb-chev"
+                        title="Subfolders"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          dropdown(
+                            e,
+                            kids.length
+                              ? kids.sort((x, y) => x.name.localeCompare(y.name)).map((k) => ({ label: k.name || 'Local Disk (C:)', icon: FolderIcon(16), onClick: () => navigate(k.id) }))
+                              : [{ label: 'No subfolders', disabled: true }],
+                          );
+                        }}
+                      >
+                        <Glyph name="chevronRight" size={12} />
+                      </button>
+                    )}
+                  </span>
+                );
+              })}
             </>
           )}
         </div>
@@ -536,7 +558,7 @@ function ExplorerTab({
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => e.key === 'Escape' && setQuery('')}
           />
-          <Glyph name="search" size={16} />
+          <Glyph name="search" size={13} />
         </div>
       </div>
 
@@ -569,7 +591,7 @@ function ExplorerTab({
                 ])
               }
             >
-              <Glyph name="addCircle" /> New <Glyph name="chevronDown" size={12} />
+              <Glyph name="addCircle" /> <span className="lbl2">New</span> <Glyph name="chevronDown" size={10} className="xp-dd" />
             </button>
             <span className="xp-cmd-sep" />
             {cmd('Cut (Ctrl+X)', 'cut', () => clipCut(selected), !selected.length || sysSelected)}
@@ -580,14 +602,16 @@ function ExplorerTab({
             {cmd('Delete (Delete)', 'delete', () => void deleteNodes(selected), !selected.length || sysSelected)}
             <span className="xp-cmd-sep" />
             <button className="xp-cmd" disabled={!isFolder} onClick={(e) => dropdown(e, sortMenu)}>
-              <Glyph name="sort" /> <span className="lbl2">Sort</span> <Glyph name="chevronDown" size={12} />
+              <Glyph name="sort" /> <span className="lbl2">Sort</span> <Glyph name="chevronDown" size={10} className="xp-dd" />
             </button>
             <button className="xp-cmd" onClick={(e) => dropdown(e, viewMenu)}>
-              <Glyph name="list" /> <span className="lbl2">View</span> <Glyph name="chevronDown" size={12} />
+              <Glyph name="list" /> <span className="lbl2">View</span> <Glyph name="chevronDown" size={10} className="xp-dd" />
             </button>
-            <button className={`xp-cmd ${filter ? 'active' : ''}`} disabled={loc === 'thispc' || loc === 'network' || loc === 'gallery'} onClick={(e) => dropdown(e, filterMenu)}>
-              <Glyph name="filter" /> <span className="lbl2">Filter</span> <Glyph name="chevronDown" size={12} />
+            {loc === 'home' && (
+            <button className={`xp-cmd ${filter ? 'active' : ''}`} onClick={(e) => dropdown(e, filterMenu)}>
+              <Glyph name="filter" /> <span className="lbl2">Filter</span> <Glyph name="chevronDown" size={10} className="xp-dd" />
             </button>
+            )}
             {imgSel && (
               <>
                 <span className="xp-cmd-sep" />
@@ -604,7 +628,7 @@ function ExplorerTab({
             )}
             <span className="xp-cmd-sep" />
             <button
-              className="xp-cmd icon"
+              className="xp-cmd icon more"
               title="See more"
               onClick={(e) =>
                 dropdown(e, [

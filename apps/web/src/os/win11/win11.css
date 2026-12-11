@@ -1727,8 +1727,8 @@
 
 /* ---------- tabbed title bar (File Explorer) ---------- */
 .w11-titlebar.tabbed {
-  height: 40px;
-  padding-left: 6px;
+  height: 32px;
+  padding-left: 8px;
   align-items: stretch;
 }
 .w11-titlebar-tabs {
@@ -1739,4 +1739,5 @@
 }
 .w11-titlebar.tabbed .w11-captions {
   height: 32px;
+  align-self: flex-start;
 }
